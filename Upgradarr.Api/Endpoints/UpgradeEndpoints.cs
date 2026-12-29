@@ -11,20 +11,20 @@ public static class UpgradeEndpoints
     {
         public void MapUpgradeEndpoints()
         {
-            var upgradeApi = routes.MapGroup("/upgrade");
+            var upgradeApi = routes.MapGroup("upgrade");
 
             upgradeApi
-                .MapGet("/", async (IUpgradeService service, CancellationToken cancellationToken) => await service.GetUpgradeStatesAsync(cancellationToken))
+                .MapGet("", async (IUpgradeService service, CancellationToken cancellationToken) => await service.GetUpgradeStatesAsync(cancellationToken))
                 .WithName("GetUpgradeStates");
 
             upgradeApi
-                .MapGet("/pending", async (IUpgradeService service, CancellationToken cancellationToken) =>
+                .MapGet("pending", async (IUpgradeService service, CancellationToken cancellationToken) =>
                     await service.GetPendingUpgradeStatesAsync(cancellationToken)
                 )
                 .WithName("GetPendingUpgradeStates");
 
             upgradeApi
-                .MapPost("/requeue", async (IUpgradeService service, CancellationToken cancellationToken) =>
+                .MapPost("requeue", async (IUpgradeService service, CancellationToken cancellationToken) =>
                 {
                     await service.RequeueAllUpgradeStatesAsync(cancellationToken);
                     return Results.NoContent();
