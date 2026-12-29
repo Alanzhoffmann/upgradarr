@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Upgradarr.Application.Options;
+using Upgradarr.Contracts;
+using Upgradarr.Contracts.Services;
 using Upgradarr.Data;
 using Upgradarr.Data.Interfaces;
 using Upgradarr.Domain.Entities;
@@ -54,7 +56,19 @@ public partial class CleanupService(
         ".wsh",
     ];
 
-    public async Task PerformCleanupAsync(CancellationToken cancellationToken = default)
+    public async Task<List<QueueRecordDto>?> GetTrackedDownloadsAsync(CancellationToken cancellationToken = default) =>
+        await dbContext
+            .TrackedDownloads.Select(q => new QueueRecordDto
+            {
+                DownloadId = q.DownloadId,
+                Title = q.Title,
+                Source = q.Source.ToString(),
+                Added = q.Added,
+                RemoveAt = q.RemoveAt,
+            })
+            .ToListAsync(cancellationToken: cancellationToken);
+
+    public async Task RunCleanupAsync(CancellationToken cancellationToken = default)
     {
         if (!migrationState.IsDone)
             return;

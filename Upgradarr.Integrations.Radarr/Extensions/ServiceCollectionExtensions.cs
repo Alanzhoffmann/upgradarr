@@ -1,5 +1,4 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Upgradarr.Domain.Enums;
 using Upgradarr.Domain.Interfaces;
@@ -18,14 +17,7 @@ public static class ServiceCollectionExtensions
             services.AddIntegrationBase();
             services.AddHybridCache();
 
-            services
-                .AddOptions<RadarrOptions>()
-                .Configure(
-                    (RadarrOptions opt, IServiceProvider sp) =>
-                    {
-                        sp.GetRequiredService<IConfiguration>().GetSection(RadarrOptions.SectionName).Bind(opt);
-                    }
-                );
+            services.AddOptions<RadarrOptions>().BindConfiguration(RadarrOptions.SectionName);
 
             services
                 .AddHttpClient<RadarrClient>()

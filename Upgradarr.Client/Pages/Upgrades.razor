@@ -1,0 +1,84 @@
+@page "/upgrades"
+@using Upgradarr.Contracts
+@using Upgradarr.Contracts.Services
+@inject IUpgradeService UpgradeService;
+@inject IJSRuntime JS
+
+<PageTitle>Upgrades</PageTitle>
+
+<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+    <h1>Upgrades</h1>
+    <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+        <FluentButton Appearance="ButtonAppearance.Default" Disabled="@isRequeueing" OnClick="RequeueAll">
+            @(isRequeueing ? "Requeueing..." : "Clear Queue and Requeue All")
+        </FluentButton>
+        <FluentSwitch @bind-Value="ShowPendingOnly" @bind-Value:after="LoadData">Show Pending Only</FluentSwitch>
+    </div>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(statusMessage))
+{
+    <p>@statusMessage</p>
+}
+
+@if (upgrades == null)
+{
+    <FluentSpinner />
+}
+else
+{
+    <div style="overflow-x: auto; width: 100%;">
+        <FluentDataGrid Items="@upgrades.AsQueryable()" Style="min-width: 600px; width: 100%;" GridTemplateColumns="2fr 1fr 1fr 1fr">
+            <PropertyColumn Title="Title" Property="@(p => p.Title ?? "Unknown")" Sortable="true" />
+            <PropertyColumn Title="Type" Property="@(p => p.ItemType)" Sortable="true" />
+            <PropertyColumn Title="State" Property="@(p => p.SearchState)" Sortable="true" />
+            <PropertyColumn Title="Queue Position" Property="@(p => p.QueuePosition)" Sortable="true" />
+        </FluentDataGrid>
+    </div>
+}
+
+@code {
+    private List<UpgradeStateDto>? upgrades;
+    private bool ShowPendingOnly = true;
+    private bool isRequeueing;
+    private string? statusMessage;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        upgrades = ShowPendingOnly ? await UpgradeService.GetPendingUpgradeStatesAsync() : await UpgradeService.GetUpgradeStatesAsync();
+    }
+
+    private async Task RequeueAll()
+    {
+        var confirmRequeue = await JS.InvokeAsync<bool>(
+            "confirm",
+            "Clear the current upgrade queue and requeue all items, including already searched ones?"
+        );
+
+        if (!confirmRequeue)
+            return;
+
+        isRequeueing = true;
+        statusMessage = null;
+
+        try
+        {
+            await UpgradeService.RequeueAllUpgradeStatesAsync();
+            statusMessage = "Queue was cleared and rebuilt.";
+            await LoadData();
+        }
+        catch
+        {
+            statusMessage = "Failed to requeue items. Check API logs for details.";
+        }
+        finally
+        {
+            isRequeueing = false;
+        }
+    }
+}

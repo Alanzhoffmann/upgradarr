@@ -1,8 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using Upgradarr.Contracts;
-using Upgradarr.Data;
-using Upgradarr.Domain.Enums;
-using Upgradarr.Domain.Interfaces;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Upgradarr.Contracts.Services;
 
 namespace Upgradarr.Api.Endpoints;
 
@@ -14,48 +13,23 @@ public static class UpgradeEndpoints
         {
             var upgradeApi = routes.MapGroup("/upgrade");
 
-            upgradeApi.MapGet("/", GetUpgradeStates).WithName("GetUpgradeStates");
+            upgradeApi
+                .MapGet("/", async (IUpgradeService service, CancellationToken cancellationToken) => await service.GetUpgradeStatesAsync(cancellationToken))
+                .WithName("GetUpgradeStates");
 
-            upgradeApi.MapGet("/pending", GetPendingUpgradeStates).WithName("GetPendingUpgradeStates");
+            upgradeApi
+                .MapGet("/pending", async (IUpgradeService service, CancellationToken cancellationToken) =>
+                    await service.GetPendingUpgradeStatesAsync(cancellationToken)
+                )
+                .WithName("GetPendingUpgradeStates");
 
-            upgradeApi.MapPost("/requeue", RequeueAllUpgradeStates).WithName("RequeueAllUpgradeStates");
-        }
-
-        private static async Task<IResult> GetUpgradeStates(AppDbContext dbContext) =>
-            Results.Ok(
-                await dbContext
-                    .UpgradeStates.OrderBy(u => u.QueuePosition)
-                    .Select(u => new UpgradeStateDto
-                    {
-                        Id = u.Id,
-                        Title = u.Title,
-                        ItemType = u.ItemType.ToString(),
-                        SearchState = u.SearchState.ToString(),
-                        QueuePosition = u.QueuePosition,
-                    })
-                    .ToListAsync()
-            );
-
-        private static async Task<IResult> GetPendingUpgradeStates(AppDbContext dbContext) =>
-            Results.Ok(
-                await dbContext
-                    .UpgradeStates.OrderBy(u => u.QueuePosition)
-                    .Where(u => u.SearchState == SearchState.Pending)
-                    .Select(u => new UpgradeStateDto
-                    {
-                        Id = u.Id,
-                        Title = u.Title,
-                        ItemType = u.ItemType.ToString(),
-                        SearchState = u.SearchState.ToString(),
-                        QueuePosition = u.QueuePosition,
-                    })
-                    .ToListAsync()
-            );
-
-        private static async Task<IResult> RequeueAllUpgradeStates(IUpgradeService upgradeService, CancellationToken cancellationToken)
-        {
-            await upgradeService.RequeueAllItemsAsync(cancellationToken);
-            return Results.NoContent();
+            upgradeApi
+                .MapPost("/requeue", async (IUpgradeService service, CancellationToken cancellationToken) =>
+                {
+                    await service.RequeueAllUpgradeStatesAsync(cancellationToken);
+                    return Results.NoContent();
+                })
+                .WithName("RequeueAllUpgradeStates");
         }
     }
 }

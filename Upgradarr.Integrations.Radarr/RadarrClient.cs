@@ -1,5 +1,4 @@
-﻿using System.Net.Http.Json;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -165,10 +164,10 @@ public partial class RadarrClient(HttpClient client, ILogger<RadarrClient> logge
             queryBuilder.Add("includeMovie", "true");
 
         return await client.GetFromJsonAsync(
-                $"/api/v3/queue{queryBuilder.ToQueryString()}",
-                RadarrClientJsonSerializerContext.Default.PagingResourceRadarrQueueResource,
-                cancellationToken
-            ) ?? new();
+            $"/api/v3/queue{queryBuilder.ToQueryString()}",
+            RadarrClientJsonSerializerContext.Default.PagingResourceRadarrQueueResource,
+            cancellationToken
+        ) ?? new();
     }
 
     protected override async Task<bool> DeleteQueueItemAsync(

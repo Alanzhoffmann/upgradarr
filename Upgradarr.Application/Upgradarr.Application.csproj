@@ -10,6 +10,7 @@
     <ProjectReference Include="../Upgradarr.Integrations.Radarr/Upgradarr.Integrations.Radarr.csproj" />
     <ProjectReference Include="../Upgradarr.Integrations.Sonarr/Upgradarr.Integrations.Sonarr.csproj" />
     <ProjectReference Include="../Upgradarr.Data/Upgradarr.Data.csproj" />
+    <ProjectReference Include="../Upgradarr.Contracts/Upgradarr.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>

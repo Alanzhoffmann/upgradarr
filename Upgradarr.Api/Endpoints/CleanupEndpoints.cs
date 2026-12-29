@@ -1,7 +1,7 @@
-using Microsoft.EntityFrameworkCore;
-using Upgradarr.Contracts;
-using Upgradarr.Data;
-using Upgradarr.Domain.Interfaces;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Upgradarr.Contracts.Services;
 
 namespace Upgradarr.Api.Endpoints;
 
@@ -13,29 +13,19 @@ public static class CleanupEndpoints
         {
             var cleanupApi = routes.MapGroup("/cleanup");
 
-            cleanupApi.MapGet("/", GetTrackedDownloads).WithName("GetTrackedDownloads");
+            cleanupApi
+                .MapGet("/", async (ICleanupService cleanupService, CancellationToken cancellationToken) =>
+                    await cleanupService.GetTrackedDownloadsAsync(cancellationToken)
+                )
+                .WithName("GetTrackedDownloads");
 
-            cleanupApi.MapGet("/run", RunCleanup).WithName("RunCleanup");
-        }
-
-        private static async Task<IResult> GetTrackedDownloads(AppDbContext dbContext) =>
-            Results.Ok(
-                await dbContext
-                    .TrackedDownloads.Select(q => new QueueRecordDto
-                    {
-                        DownloadId = q.DownloadId,
-                        Title = q.Title,
-                        Source = q.Source.ToString(),
-                        Added = q.Added,
-                        RemoveAt = q.RemoveAt,
-                    })
-                    .ToListAsync()
-            );
-
-        private static async Task<IResult> RunCleanup(ICleanupService cleanupService, CancellationToken cancellationToken)
-        {
-            await cleanupService.PerformCleanupAsync(cancellationToken);
-            return Results.Ok();
+            cleanupApi
+                .MapPost("/run", async (ICleanupService cleanupService, CancellationToken cancellationToken) =>
+                {
+                    await cleanupService.RunCleanupAsync(cancellationToken);
+                    return Results.Ok();
+                })
+                .WithName("RunCleanup");
         }
     }
 }

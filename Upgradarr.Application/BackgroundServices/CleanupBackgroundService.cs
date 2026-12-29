@@ -3,7 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Upgradarr.Application.Options;
-using Upgradarr.Domain.Interfaces;
+using Upgradarr.Contracts.Services;
 
 namespace Upgradarr.Application.BackgroundServices;
 
@@ -26,7 +26,7 @@ public partial class CleanupBackgroundService(
                 {
                     using var scope = serviceProvider.CreateScope();
                     var cleanupService = scope.ServiceProvider.GetRequiredService<ICleanupService>();
-                    await cleanupService.PerformCleanupAsync(stoppingToken);
+                    await cleanupService.RunCleanupAsync(stoppingToken);
                 }
                 catch (Exception ex)
                 {

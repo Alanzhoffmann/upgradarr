@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Upgradarr.Data;
 using Upgradarr.Data.Interfaces;
@@ -257,7 +257,7 @@ public class UpgradeServiceTests
             EpisodeNumber = 1,
             SearchState = SearchState.Pending,
         };
-        // Episode from a different season – should NOT be removed
+        // Episode from a different season â€“ should NOT be removed
         var otherSeasonEpisode = new UpgradeState
         {
             ItemId = 401,
@@ -428,7 +428,7 @@ public class UpgradeServiceTests
     {
         await using var dbContext = CreateDbContext();
 
-        // Only a Searched item – no pending work
+        // Only a Searched item â€“ no pending work
         var state = new UpgradeState
         {
             ItemId = 1,
@@ -480,7 +480,7 @@ public class UpgradeServiceTests
 
         var service = CreateService(dbContext, [manager.Object]);
 
-        // DB starts empty – item is discovered via BuildQueueItemsAsync
+        // DB starts empty â€“ item is discovered via BuildQueueItemsAsync
         await service.ProcessUpgradeAsync();
 
         var updated = await dbContext.UpgradeStates.FirstAsync();
@@ -526,7 +526,7 @@ public class UpgradeServiceTests
 
         var service = CreateService(dbContext, [manager.Object]);
 
-        await service.RequeueAllItemsAsync();
+        await service.RequeueAllUpgradeStatesAsync();
 
         var updated = await dbContext.UpgradeStates.ToListAsync();
 

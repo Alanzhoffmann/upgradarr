@@ -10,7 +10,7 @@ namespace Upgradarr.Integrations.Interceptors;
 public partial class DeleteQueueItemInterceptor(TimeProvider timeProvider, IServiceProvider serviceProvider, ILogger<DeleteQueueItemInterceptor> logger)
     : SaveChangesInterceptor
 {
-    private IUpgradeService UpgradeService => field ??= serviceProvider.GetRequiredService<IUpgradeService>();
+    private IInternalUpgradeService UpgradeService => field ??= serviceProvider.GetRequiredService<IInternalUpgradeService>();
 
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
@@ -64,5 +64,5 @@ public partial class DeleteQueueItemInterceptor(TimeProvider timeProvider, IServ
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No IQueueManager found for source {Source}. Cannot delete queue items.")]
-    public partial void LogErrorRemovingItemFromQueue(RecordSource source);
+    partial void LogErrorRemovingItemFromQueue(RecordSource source);
 }

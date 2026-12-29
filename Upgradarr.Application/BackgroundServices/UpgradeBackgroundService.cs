@@ -19,7 +19,7 @@ public partial class UpgradeBackgroundService(ILogger<UpgradeBackgroundService> 
                 try
                 {
                     using var scope = serviceProvider.CreateScope();
-                    var upgradeService = scope.ServiceProvider.GetRequiredService<IUpgradeService>();
+                    var upgradeService = scope.ServiceProvider.GetRequiredService<IInternalUpgradeService>();
                     await upgradeService.ProcessUpgradeAsync(stoppingToken);
                 }
                 catch (Exception ex)
@@ -34,11 +34,11 @@ public partial class UpgradeBackgroundService(ILogger<UpgradeBackgroundService> 
     }
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Starting UpgradeBackgroundService")]
-    public partial void LogStartingUpgradeService();
+    partial void LogStartingUpgradeService();
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Stopping UpgradeBackgroundService")]
-    public partial void LogStoppingUpgradeService();
+    partial void LogStoppingUpgradeService();
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Error in upgrade background service")]
-    public partial void LogErrorInUpgradeBackgroundService(Exception ex);
+    partial void LogErrorInUpgradeBackgroundService(Exception ex);
 }

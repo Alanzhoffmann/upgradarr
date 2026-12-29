@@ -1,0 +1,47 @@
+@page "/cleanups"
+@using Upgradarr.Contracts
+@using Upgradarr.Contracts.Services
+@inject ICleanupService CleanupService
+
+<PageTitle>Cleanups</PageTitle>
+
+<h1>Cleanups</h1>
+
+@if (cleanups == null)
+{
+    <FluentSpinner />
+}
+else
+{
+    <FluentButton Appearance="ButtonAppearance.Default" OnClick="RunCleanup">Run Cleanup Now</FluentButton>
+    <br />
+    <br />
+    <div style="overflow-x: auto; width: 100%;">
+        <FluentDataGrid Items="@cleanups.AsQueryable()" Style="min-width: 700px; width: 100%;" GridTemplateColumns="2fr 1fr 1fr 1fr">
+            <PropertyColumn Title="Title" Property="@(p => p.Title ?? "Unknown")" Sortable="true" />
+            <PropertyColumn Title="Source" Property="@(p => p.Source)" Sortable="true" />
+            <PropertyColumn Title="Added" Property="@(p => p.Added)" Sortable="true" Format="HH:mm dd-MMM-yyyy" />
+            <PropertyColumn Title="Remove At" Property="@(p => p.RemoveAt)" Sortable="true" Format="HH:mm dd-MMM-yyyy" />
+        </FluentDataGrid>
+    </div>
+}
+
+@code {
+    private List<QueueRecordDto>? cleanups;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        cleanups = await CleanupService.GetTrackedDownloadsAsync();
+    }
+
+    private async Task RunCleanup()
+    {
+        await CleanupService.RunCleanupAsync();
+        await LoadData();
+    }
+}

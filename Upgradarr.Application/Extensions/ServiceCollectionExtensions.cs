@@ -1,8 +1,8 @@
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Upgradarr.Application.Options;
 using Upgradarr.Application.Services;
+using Upgradarr.Contracts.Services;
 using Upgradarr.Data.Extensions;
 using Upgradarr.Domain.Interfaces;
 using Upgradarr.Integrations.Lidarr.Extensions;
@@ -21,15 +21,9 @@ public static class ServiceCollectionExtensions
 
             services.AddScoped<ICleanupService, CleanupService>();
             services.AddScoped<IUpgradeService, UpgradeService>();
+            services.AddScoped<IInternalUpgradeService, UpgradeService>();
 
-            services
-                .AddOptions<CleanupOptions>()
-                .Configure(
-                    (CleanupOptions opt, IServiceProvider sp) =>
-                    {
-                        sp.GetRequiredService<IConfiguration>().GetSection(CleanupOptions.SectionName).Bind(opt);
-                    }
-                );
+            services.AddOptions<CleanupOptions>().BindConfiguration(CleanupOptions.SectionName);
 
             services.AddData();
 

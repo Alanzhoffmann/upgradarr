@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.Http;
 using Upgradarr.Data.Interfaces;
 
 namespace Upgradarr.Api.Middleware;

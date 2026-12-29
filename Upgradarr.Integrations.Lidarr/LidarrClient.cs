@@ -1,5 +1,4 @@
-﻿using System.Net.Http.Json;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -239,10 +238,10 @@ public partial class LidarrClient(HttpClient client, ILogger<LidarrClient> logge
                 queryBuilder.Add("albumIds", id.ToString());
 
         return await client.GetFromJsonAsync(
-                $"/api/v1/album{queryBuilder.ToQueryString()}",
-                LidarrClientJsonSerializerContext.Default.IListAlbumResource,
-                cancellationToken
-            ) ?? [];
+            $"/api/v1/album{queryBuilder.ToQueryString()}",
+            LidarrClientJsonSerializerContext.Default.IListAlbumResource,
+            cancellationToken
+        ) ?? [];
     }
 
     public async Task<AlbumResource?> GetAlbumByIdAsync(int id, CancellationToken cancellationToken = default) =>
@@ -275,10 +274,10 @@ public partial class LidarrClient(HttpClient client, ILogger<LidarrClient> logge
             queryBuilder.Add("includeAlbum", "true");
 
         return await client.GetFromJsonAsync(
-                $"/api/v1/queue{queryBuilder.ToQueryString()}",
-                LidarrClientJsonSerializerContext.Default.PagingResourceLidarrQueueResource,
-                cancellationToken
-            ) ?? new();
+            $"/api/v1/queue{queryBuilder.ToQueryString()}",
+            LidarrClientJsonSerializerContext.Default.PagingResourceLidarrQueueResource,
+            cancellationToken
+        ) ?? new();
     }
 
     public async Task<CommandResource?> SearchArtistAsync(int artistId, CancellationToken cancellationToken = default)

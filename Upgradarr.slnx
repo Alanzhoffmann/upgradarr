@@ -2,7 +2,11 @@
   <Folder Name="/0 - Presentation/">
     <Project Path="Upgradarr.Api/Upgradarr.Api.csproj" />
     <Project Path="Upgradarr.Contracts/Upgradarr.Contracts.csproj" />
-    <Project Path="Upgradarr.Web/Upgradarr.Web.csproj" />
+    <Project
+      Path="Upgradarr.Client/Upgradarr.Client.csproj"
+      Id="a62ba9ee-9fe0-49be-8025-321716df9437"
+    />
+    <Project Path="Upgradarr/Upgradarr.csproj" Id="5ed37072-5450-4a86-b6c5-d6661d67ef70" />
   </Folder>
   <Folder Name="/1 - Infrastructure/">
     <Project Path="Upgradarr.Domain/Upgradarr.Domain.csproj" />
@@ -16,7 +20,7 @@
     <Project Path="Upgradarr.Integrations.Sonarr/Upgradarr.Integrations.Sonarr.csproj" />
   </Folder>
   <Folder Name="/3 - Tests/">
+    <Project Path="Upgradarr.ApiTests/Upgradarr.ApiTests.csproj" />
     <Project Path="Upgradarr.Application.Tests/Upgradarr.Application.Tests.csproj" />
-    <Project Path="Upgradarr.Api.Tests/Upgradarr.Api.Tests.csproj" />
   </Folder>
 </Solution>

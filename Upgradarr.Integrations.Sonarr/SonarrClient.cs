@@ -1,5 +1,4 @@
-﻿using System.Net.Http.Json;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Extensions;
 using Microsoft.Extensions.Caching.Hybrid;
@@ -362,10 +361,10 @@ public partial class SonarrClient(HttpClient client, ILogger<SonarrClient> logge
                 queryBuilder.Add("episodeIds", id.ToString());
 
         return await client.GetFromJsonAsync(
-                $"/api/v3/episode{queryBuilder.ToQueryString()}",
-                SonarrClientJsonSerializerContext.Default.IListEpisodeResource,
-                cancellationToken
-            ) ?? [];
+            $"/api/v3/episode{queryBuilder.ToQueryString()}",
+            SonarrClientJsonSerializerContext.Default.IListEpisodeResource,
+            cancellationToken
+        ) ?? [];
     }
 
     public async Task<EpisodeResource?> GetEpisodeByIdAsync(int id, CancellationToken cancellationToken = default) =>
@@ -392,10 +391,10 @@ public partial class SonarrClient(HttpClient client, ILogger<SonarrClient> logge
             queryBuilder.Add("includeEpisode", "true");
 
         return await client.GetFromJsonAsync(
-                $"/api/v3/queue{queryBuilder.ToQueryString()}",
-                SonarrClientJsonSerializerContext.Default.PagingResourceSonarrQueueResource,
-                cancellationToken
-            ) ?? new();
+            $"/api/v3/queue{queryBuilder.ToQueryString()}",
+            SonarrClientJsonSerializerContext.Default.PagingResourceSonarrQueueResource,
+            cancellationToken
+        ) ?? new();
     }
 
     protected override async Task<bool> DeleteQueueItemAsync(

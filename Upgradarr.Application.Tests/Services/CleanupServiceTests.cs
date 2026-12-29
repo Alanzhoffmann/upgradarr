@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Upgradarr.Application.Options;
@@ -113,59 +113,59 @@ public class CleanupServiceTests
         };
 
     [Test]
-    public async Task PerformCleanupAsync_WithStalledDownload_MarksForRemoval()
+    public async Task RunCleanupAsync_WithStalledDownload_MarksForRemoval()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(1, "down1", estimatedCompletionTime: null);
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_ImmediateRemoval_IfWeirdExtension()
+    public async Task RunCleanupAsync_ImmediateRemoval_IfWeirdExtension()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(2, "down2", outputPath: "/downloads/item.exe");
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_IgnoresRecentPendingItem()
+    public async Task RunCleanupAsync_IgnoresRecentPendingItem()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(4, "down_recent", added: TimeProvider.System.GetUtcNow().AddMinutes(-30), status: QueueStatus.Downloading);
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_RemovesCompletedDownload()
+    public async Task RunCleanupAsync_RemovesCompletedDownload()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(5, "down_completed", status: QueueStatus.Completed);
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_RemovesItemWhenNotFoundInQueueAnymore()
+    public async Task RunCleanupAsync_RemovesItemWhenNotFoundInQueueAnymore()
     {
         await using var dbContext = CreateDbContext();
         dbContext.TrackedDownloads.Add(
@@ -181,54 +181,54 @@ public class CleanupServiceTests
 
         var service = CreateService(dbContext, []);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var count = await dbContext.TrackedDownloads.CountAsync();
         await Assert.That(count).IsEqualTo(0);
     }
 
     [Test]
-    public async Task PerformCleanupAsync_DoesNothing_WhenMigrationNotDone()
+    public async Task RunCleanupAsync_DoesNothing_WhenMigrationNotDone()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(1, "down1");
         var service = CreateService(dbContext, [resource], migrationDone: false);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var count = await dbContext.TrackedDownloads.CountAsync();
         await Assert.That(count).IsEqualTo(0);
     }
 
     [Test]
-    public async Task PerformCleanupAsync_ImmediateRemoval_WhenItemExceedsMaxAge()
+    public async Task RunCleanupAsync_ImmediateRemoval_WhenItemExceedsMaxAge()
     {
         await using var dbContext = CreateDbContext();
         // Added 8 days ago, MaxItemAgeDays=7
         var resource = BuildQueueResource(1, "down_old", added: TimeProvider.System.GetUtcNow().AddDays(-8));
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_ImmediateRemoval_WhenErrorMessageMatchesImmediateList()
+    public async Task RunCleanupAsync_ImmediateRemoval_WhenErrorMessageMatchesImmediateList()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(1, "down_invalid", errorMessage: "Invalid video file");
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_ImmediateRemoval_WhenStalledMessageInStatusMessages()
+    public async Task RunCleanupAsync_ImmediateRemoval_WhenStalledMessageInStatusMessages()
     {
         await using var dbContext = CreateDbContext();
         var resource = BuildQueueResource(
@@ -240,29 +240,29 @@ public class CleanupServiceTests
         resource.EstimatedCompletionTime = TimeProvider.System.GetUtcNow().AddHours(1);
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
-        // "stalled" message is in _stalledErrorMessages → ShouldMarkAsFailedForItem = true → scheduled (not immediate via ShouldRemoveImmediatelyAsync)
+        // "stalled" message is in _stalledErrorMessages â†’ ShouldMarkAsFailedForItem = true â†’ scheduled (not immediate via ShouldRemoveImmediatelyAsync)
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_SchedulesRemoval_WhenStatusIsFailed()
+    public async Task RunCleanupAsync_SchedulesRemoval_WhenStatusIsFailed()
     {
         await using var dbContext = CreateDbContext();
         // Future ETA so the missing-ETA path isn't triggered
         var resource = BuildQueueResource(1, "down_failed", status: QueueStatus.Failed, estimatedCompletionTime: TimeProvider.System.GetUtcNow().AddHours(1));
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_SchedulesRemoval_WhenStatusIsQueued()
+    public async Task RunCleanupAsync_SchedulesRemoval_WhenStatusIsQueued()
     {
         await using var dbContext = CreateDbContext();
         // Queued items that are NOT actively downloading should be scheduled for removal
@@ -275,14 +275,14 @@ public class CleanupServiceTests
         );
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_AllowsQueued_WhenDownloading()
+    public async Task RunCleanupAsync_AllowsQueued_WhenDownloading()
     {
         await using var dbContext = CreateDbContext();
         // Queued items that ARE actively downloading should be allowed to progress
@@ -295,14 +295,14 @@ public class CleanupServiceTests
         );
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_SchedulesRemoval_WhenExceedsMaxDownloadTime()
+    public async Task RunCleanupAsync_SchedulesRemoval_WhenExceedsMaxDownloadTime()
     {
         await using var dbContext = CreateDbContext();
         // ETA was 25 hours ago (MaxDownloadTimeHours=24)
@@ -314,14 +314,14 @@ public class CleanupServiceTests
         );
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNotNull();
     }
 
     [Test]
-    public async Task PerformCleanupAsync_KeepsExistingRemovalTime_WhenAlreadyScheduled()
+    public async Task RunCleanupAsync_KeepsExistingRemovalTime_WhenAlreadyScheduled()
     {
         await using var dbContext = CreateDbContext();
         var originalRemoveAt = TimeProvider.System.GetUtcNow().AddHours(6);
@@ -337,18 +337,18 @@ public class CleanupServiceTests
         dbContext.TrackedDownloads.Add(existingRecord);
         await dbContext.SaveChangesAsync();
 
-        // Item is still stalled (no ETA) → ShouldMarkAsFailedForItem = true, but already scheduled
+        // Item is still stalled (no ETA) â†’ ShouldMarkAsFailedForItem = true, but already scheduled
         var resource = BuildQueueResource(1, "down_scheduled", estimatedCompletionTime: null);
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsEqualTo(originalRemoveAt);
     }
 
     [Test]
-    public async Task PerformCleanupAsync_ClearsScheduledRemoval_WhenItemIsProgressing()
+    public async Task RunCleanupAsync_ClearsScheduledRemoval_WhenItemIsProgressing()
     {
         await using var dbContext = CreateDbContext();
 
@@ -363,7 +363,7 @@ public class CleanupServiceTests
         dbContext.TrackedDownloads.Add(existingRecord);
         await dbContext.SaveChangesAsync();
 
-        // Item now has a healthy future ETA, Downloading status – no longer failing
+        // Item now has a healthy future ETA, Downloading status â€“ no longer failing
         var resource = BuildQueueResource(
             1,
             "down_recovering",
@@ -372,7 +372,7 @@ public class CleanupServiceTests
         );
         var service = CreateService(dbContext, [resource]);
 
-        await service.PerformCleanupAsync();
+        await service.RunCleanupAsync();
 
         var tracked = await dbContext.TrackedDownloads.FirstAsync();
         await Assert.That(tracked.RemoveAt).IsNull();

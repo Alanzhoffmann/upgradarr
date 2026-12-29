@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Upgradarr.Contracts;
+using Upgradarr.Contracts.Services;
 using Upgradarr.Data;
 using Upgradarr.Data.Interfaces;
 using Upgradarr.Domain.Entities;
@@ -16,7 +18,7 @@ internal partial class UpgradeService(
     ILogger<UpgradeService> logger,
     TimeProvider timeProvider,
     IMigrationState migrationState
-) : IUpgradeService
+) : IInternalUpgradeService, IUpgradeService
 {
     public async Task ProcessUpgradeAsync(CancellationToken cancellationToken = default)
     {
@@ -37,7 +39,7 @@ internal partial class UpgradeService(
         } while (!await ProcessItemUpgradeAsync(state, cancellationToken));
     }
 
-    public async Task RequeueAllItemsAsync(CancellationToken cancellationToken = default)
+    public async Task RequeueAllUpgradeStatesAsync(CancellationToken cancellationToken = default)
     {
         if (!migrationState.IsDone)
             return;
@@ -393,6 +395,33 @@ internal partial class UpgradeService(
             LogErrorAddingItemsToQueue(ex);
         }
     }
+
+    public async Task<List<UpgradeStateDto>?> GetUpgradeStatesAsync(CancellationToken cancellationToken = default) =>
+        await dbContext
+            .UpgradeStates.OrderBy(u => u.QueuePosition)
+            .Select(u => new UpgradeStateDto
+            {
+                Id = u.Id,
+                Title = u.Title,
+                ItemType = u.ItemType.ToString(),
+                SearchState = u.SearchState.ToString(),
+                QueuePosition = u.QueuePosition,
+            })
+            .ToListAsync(cancellationToken: cancellationToken);
+
+    public async Task<List<UpgradeStateDto>?> GetPendingUpgradeStatesAsync(CancellationToken cancellationToken = default) =>
+        await dbContext
+            .UpgradeStates.OrderBy(u => u.QueuePosition)
+            .Where(u => u.SearchState == SearchState.Pending)
+            .Select(u => new UpgradeStateDto
+            {
+                Id = u.Id,
+                Title = u.Title,
+                ItemType = u.ItemType.ToString(),
+                SearchState = u.SearchState.ToString(),
+                QueuePosition = u.QueuePosition,
+            })
+            .ToListAsync(cancellationToken: cancellationToken);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "No more items to upgrade")]
     public partial void LogNoMoreItemsToUpgrade();
