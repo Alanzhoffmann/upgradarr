@@ -75,7 +75,7 @@ jobs:
 
       - name: Publish container
         run: |
-          dotnet publish Upgradarr.Api/Upgradarr.Api.csproj \
+          dotnet publish Upgradarr/Upgradarr.csproj \
             -t:PublishContainer \
             -c Release \
             -p:ContainerRegistry=ghcr.io \
