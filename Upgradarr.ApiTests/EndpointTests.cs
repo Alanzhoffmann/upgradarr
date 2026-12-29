@@ -91,7 +91,7 @@ public class EndpointTests : WebApplicationTest<MyTestFactory, Program>
     public async Task GetCleanups_ReturnsSuccess()
     {
         var client = Factory.CreateClient();
-        var response = await client.GetAsync("/api/cleanup");
+        var response = await client.GetAsync("api/cleanup");
         response.EnsureSuccessStatusCode();
 
         var cleanups = await response.Content.ReadFromJsonAsync<List<QueueRecordDto>>();
@@ -102,7 +102,7 @@ public class EndpointTests : WebApplicationTest<MyTestFactory, Program>
     public async Task GetPendingUpgrades_ReturnsSuccess()
     {
         var client = Factory.CreateClient();
-        var response = await client.GetAsync("/api/upgrade/pending");
+        var response = await client.GetAsync("api/upgrade/pending");
         response.EnsureSuccessStatusCode();
 
         var upgrades = await response.Content.ReadFromJsonAsync<List<UpgradeStateDto>>();
@@ -113,7 +113,7 @@ public class EndpointTests : WebApplicationTest<MyTestFactory, Program>
     public async Task RunCleanup_ReturnsSuccess()
     {
         var client = Factory.CreateClient();
-        var response = await client.GetAsync("/api/cleanup/run");
+        var response = await client.PostAsync("api/cleanup/run", null);
         response.EnsureSuccessStatusCode();
     }
 
@@ -121,7 +121,7 @@ public class EndpointTests : WebApplicationTest<MyTestFactory, Program>
     public async Task RequeueAllUpgrades_ReturnsSuccess()
     {
         var client = Factory.CreateClient();
-        var response = await client.PostAsync("/api/upgrade/requeue", null);
+        var response = await client.PostAsync("api/upgrade/requeue", null);
         response.EnsureSuccessStatusCode();
     }
 }
